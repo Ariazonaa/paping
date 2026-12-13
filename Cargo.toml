@@ -1,13 +1,13 @@
 [package]
 name = "paping"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "TCP port ping: a modern, drop-in compatible rewrite of paping"
 license = "MIT"
 authors = ["Ariazonaa"]
 repository = "https://github.com/Ariazonaa/paping"
 readme = "README.md"
-exclude = ["docs/superpowers", "docs/images", "examples", "scripts", ".superpowers"]
+exclude = ["docs/superpowers", "docs/images", "examples", "scripts", ".superpowers", "CLAUDE.md"]
 keywords = ["ping", "tcp", "network", "latency", "cli"]
 categories = ["command-line-utilities", "network-programming"]
 

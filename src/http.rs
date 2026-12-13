@@ -9,9 +9,25 @@ use std::time::{Duration, Instant};
 /// What a probe needs to send its request.
 #[derive(Debug, Clone)]
 pub struct HttpSetup {
-    /// Sent as the `Host` header.
+    /// The value of the `Host` header, with the port unless it is the scheme's default.
     pub host: String,
     pub path: String,
+}
+
+impl HttpSetup {
+    pub fn new(host: &str, port: u16, https: bool, path: &str) -> Self {
+        let mut host = match host.parse::<IpAddr>() {
+            Ok(IpAddr::V6(v6)) => format!("[{v6}]"),
+            _ => host.to_string(),
+        };
+        if port != if https { 443 } else { 80 } {
+            host = format!("{host}:{port}");
+        }
+        HttpSetup {
+            host,
+            path: path.to_string(),
+        }
+    }
 }
 
 /// A stream whose underlying TCP socket can take read and write timeouts.
@@ -49,13 +65,10 @@ pub fn request<S: TimedStream>(
             Ok(left)
         }
     };
-    let host = match setup.host.parse::<IpAddr>() {
-        Ok(IpAddr::V6(v6)) => format!("[{v6}]"),
-        _ => setup.host.clone(),
-    };
     let request = format!(
-        "GET {} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: paping/{}\r\nConnection: close\r\n\r\n",
+        "GET {} HTTP/1.1\r\nHost: {}\r\nUser-Agent: paping/{}\r\nConnection: close\r\n\r\n",
         setup.path,
+        setup.host,
         env!("CARGO_PKG_VERSION")
     );
     stream.set_timeouts(remaining()?).map_err(io_text)?;
@@ -264,6 +277,24 @@ mod tests {
             "{:?}",
             started.elapsed()
         );
+    }
+
+    #[test]
+    fn host_header_has_the_port_unless_it_is_the_default() {
+        let cases = [
+            ("example.com", 80, false, "example.com"),
+            ("example.com", 443, true, "example.com"),
+            ("example.com", 8080, false, "example.com:8080"),
+            ("example.com", 8443, true, "example.com:8443"),
+            // The default port of the other scheme is not a default.
+            ("example.com", 80, true, "example.com:80"),
+            ("2001:db8::1", 80, false, "[2001:db8::1]"),
+            ("2001:db8::1", 8080, false, "[2001:db8::1]:8080"),
+        ];
+        for (host, port, https, expected) in cases {
+            let setup = HttpSetup::new(host, port, https, "/");
+            assert_eq!(setup.host, expected, "{host} {port} https={https}");
+        }
     }
 
     #[test]

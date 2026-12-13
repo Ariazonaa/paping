@@ -121,10 +121,9 @@ fn start_engine(cfg: &Config, target: &Target) -> (mpsc::Receiver<Event>, Engine
         let _ = interrupt.send(Event::Interrupted);
     });
     let tls = cfg.tls.then(|| tls::setup(&target.host, target.is_literal));
-    let http = cfg.http.then(|| HttpSetup {
-        host: target.host.clone(),
-        path: cfg.http_path.clone(),
-    });
+    let http = cfg
+        .http
+        .then(|| HttpSetup::new(&target.host, cfg.port, cfg.tls, &cfg.http_path));
     let specs = target
         .addrs
         .iter()

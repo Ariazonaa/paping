@@ -42,14 +42,14 @@ output matches line for line.
 
 - **Debian, Ubuntu:** download `paping_<version>_amd64.deb` (or `_arm64.deb`) from
   [Releases](https://github.com/Ariazonaa/paping/releases), then
-  `sudo apt install ./paping_0.1.0_amd64.deb`
+  `sudo apt install ./paping_0.1.1_amd64.deb`
 - **Fedora, RHEL, openSUSE:** download `paping-<version>-1.x86_64.rpm` (or `.aarch64.rpm`),
-  then `sudo dnf install ./paping-0.1.0-1.x86_64.rpm`
+  then `sudo dnf install ./paping-0.1.1-1.x86_64.rpm`
 - **Any Linux, macOS, Windows:** download the archive for your platform from
   [Releases](https://github.com/Ariazonaa/paping/releases) and put `paping` on your `PATH`.
   The Linux builds are static and run on any distribution.
 - **Cargo:** `cargo install paping`
-- **winget:** `winget install Ariazonaa.paping` (once the package is accepted)
+- **winget:** `winget install Ariazonaa.paping`
 
 ## Examples
 
@@ -146,7 +146,7 @@ port. The port can also be a service name: `http`, `https`, `ssh`, `ftp`, `smtp`
 one `summary` line per address.
 
 ```json
-{"type":"start","version":"0.1.0","destination":"example.com","ip":"93.184.215.14","ips":["93.184.215.14"],"port":443,"protocol":"TCP","tls":true,"dns_ms":12.34}
+{"type":"start","version":"0.1.1","destination":"example.com","ip":"93.184.215.14","ips":["93.184.215.14"],"port":443,"protocol":"TCP","tls":true,"dns_ms":12.34}
 {"type":"probe","seq":1,"ip":"93.184.215.14","time":"2026-10-26T19:00:00.123Z","ok":true,"connect_ms":13.39,"tls_ms":11.2,"http_status":200,"ttfb_ms":23.45,"error":null}
 {"type":"probe","seq":2,"ip":"93.184.215.14","time":"2026-10-26T19:00:01.123Z","ok":false,"connect_ms":null,"tls_ms":null,"http_status":null,"ttfb_ms":null,"error":"timeout"}
 {"type":"summary","ip":"93.184.215.14","attempted":2,"connected":1,"failed":1,"loss_pct":50.0,"min_ms":13.39,"max_ms":13.39,"avg_ms":13.39,"median_ms":13.39,"p95_ms":13.39,"p99_ms":13.39,"jitter_ms":0.0,"stddev_ms":0.0,"tls_avg_ms":11.2,"ttfb_avg_ms":23.45}
@@ -187,7 +187,7 @@ seq,time,ip,port,ok,connect_ms,tls_ms,error,http_status,ttfb_ms
   failure lowered it.
 - The header shows the name you typed and its addresses. 1.5.5 showed the canonical (CNAME)
   name.
-- The banner reads `paping v0.1.0` without the copyright line.
+- The banner reads `paping v0.1.1` without the copyright line.
 - Invalid numbers such as `-p abc` are a usage error. 1.5.5 read them as 0.
 - Usage errors and unresolvable hosts exit with code 2.
 - On Windows, each attempt sends exactly one SYN, so a closed port is reported at once

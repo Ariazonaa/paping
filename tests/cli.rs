@@ -296,6 +296,32 @@ fn pipe_has_no_terminal_extras() {
 }
 
 #[test]
+fn http_host_header_names_a_non_default_port() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let server = thread::spawn(move || {
+        use std::io::Write;
+        let (mut stream, _) = listener.accept().unwrap();
+        let lines: Vec<String> = BufReader::new(stream.try_clone().unwrap())
+            .lines()
+            .map(|line| line.unwrap())
+            .take_while(|line| !line.is_empty())
+            .collect();
+        stream
+            .write_all(b"HTTP/1.1 204 No Content\r\n\r\n")
+            .unwrap();
+        lines
+    });
+    paping()
+        .args(["127.0.0.1", "-p", &port.to_string(), "-c", "1", "--http"])
+        .assert()
+        .success();
+    let request = server.join().unwrap();
+    let host = format!("Host: 127.0.0.1:{port}");
+    assert!(request.contains(&host), "{request:?}");
+}
+
+#[test]
 fn http_mode_end_to_end() {
     use std::io::Write as _;
     use std::net::TcpListener;

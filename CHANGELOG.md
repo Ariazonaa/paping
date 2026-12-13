@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1] - 2026-12-14
+
+### Fixed
+
+- `--http` names the port in the `Host` header when it is not the default one, e.g.
+  `Host: example.com:8080`. Without it, some servers answered for the wrong site.
+
 ## [0.1.0] - 2026-10-27
 
 First release of the Rust rewrite. Command line and text output are compatible with
