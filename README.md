@@ -205,6 +205,10 @@ cargo test
 The README images are rendered from paping's own output code with
 `cargo run --example screenshots`.
 
+## Contributing
+
+Issues and pull requests are welcome. If you use AI, please read [AI_POLICY.md](AI_POLICY.md) first.
+
 ## Responsible use
 
 paping opens ordinary TCP connections, one per address and round, and, with `--tls` or
