@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2] - 2026-12-14
+
+### Fixed
+
+- On Windows, an attempt that got no answer was often reported as `Connected`, with a time
+  close to the timeout (about 1000 ms by default). It now always reads
+  `Connection timed out`. 0.1.0 and 0.1.1 are affected; please update.
+
 ## [0.1.1] - 2026-12-14
 
 ### Fixed

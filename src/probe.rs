@@ -183,11 +183,23 @@ fn connect(spec: &ProbeSpec) -> Result<(Socket, Duration), ProbeError> {
     let started = Instant::now();
     match socket.connect_timeout(&spec.addr.into(), spec.timeout) {
         Ok(()) => Ok((socket, started.elapsed())),
-        // socket2 reports a hang-up without an error code as a failure. On macOS and
-        // Windows that is what a server looks like that accepted and closed at once: the
-        // connect did succeed, and a socket with a peer address is connected.
-        Err(_) if socket.peer_addr().is_ok() => Ok((socket, started.elapsed())),
+        Err(e) if hung_up_after_connect(&e) && socket.peer_addr().is_ok() => {
+            Ok((socket, started.elapsed()))
+        }
         Err(e) => Err(ProbeError::from_io(&e)),
+    }
+}
+
+/// Whether a failed connect may have succeeded after all: the server accepted and closed or
+/// reset the connection at once. socket2 reports the hang-up as an error without a system
+/// error code (seen on macOS and Windows). The socket then has a peer address, but that
+/// alone proves nothing: Windows often names the peer while the SYN is still unanswered, so
+/// a timeout must never get here.
+fn hung_up_after_connect(e: &io::Error) -> bool {
+    match e.kind() {
+        io::ErrorKind::Other => e.raw_os_error().is_none(),
+        io::ErrorKind::ConnectionReset => true,
+        _ => false,
     }
 }
 
@@ -317,6 +329,42 @@ mod tests {
             failures.len(),
             &failures[..failures.len().min(3)]
         );
+    }
+
+    #[test]
+    fn only_a_hang_up_can_be_a_connect() {
+        let hang_up = io::Error::other("no error set after POLLHUP");
+        assert!(hung_up_after_connect(&hang_up));
+        assert!(hung_up_after_connect(
+            &io::ErrorKind::ConnectionReset.into()
+        ));
+        for kind in [
+            io::ErrorKind::TimedOut,
+            io::ErrorKind::ConnectionRefused,
+            io::ErrorKind::NetworkUnreachable,
+            io::ErrorKind::HostUnreachable,
+        ] {
+            assert!(!hung_up_after_connect(&kind.into()), "{kind:?}");
+        }
+    }
+
+    /// 192.0.2.1 and 2001:db8::1 are documentation addresses: nothing ever answers there.
+    /// Whether that is a timeout or an unreachable network depends on the machine, but it is
+    /// never a connect. Windows got it wrong most of the time, not always, so ask often.
+    #[test]
+    fn silence_is_never_a_connect() {
+        let attempts: Vec<_> = ["192.0.2.1:22", "[2001:db8::1]:22"]
+            .into_iter()
+            .flat_map(|addr| (1..=20).map(move |seq| (addr, seq)))
+            .map(|(addr, seq)| {
+                thread::spawn(move || (addr, probe(&spec(addr.parse().unwrap(), 300), seq)))
+            })
+            .collect();
+        for attempt in attempts {
+            let (addr, r) = attempt.join().unwrap();
+            assert_eq!(r.connect, None, "{addr}, attempt {}", r.seq);
+            assert!(!r.ok());
+        }
     }
 
     #[test]

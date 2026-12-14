@@ -1,6 +1,6 @@
 [package]
 name = "paping"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 description = "TCP port ping: a modern, drop-in compatible rewrite of paping"
 license = "MIT"
