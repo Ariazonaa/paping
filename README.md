@@ -18,11 +18,44 @@
 
 paping connects to a host and port over and over and shows how long each connect takes,
 the way `ping` does for ICMP. It works where ICMP is blocked, and it tells you whether a
-*service* answers, not just a host.
+*service* answers, not just a host. Tools like this are also called tcping, TCP ping or port ping.
 
 This is a from-scratch rewrite in Rust of the classic paping 1.5.5. Your existing commands
 keep working: the original flags behave as before, and for a single address the text
 output matches line for line.
+
+## Install
+
+**Windows**
+
+```sh
+winget install Ariazonaa.paping
+```
+
+**Debian, Ubuntu:** download `paping_<version>_amd64.deb` (or `_arm64.deb`) from
+[Releases](https://github.com/Ariazonaa/paping/releases/latest), then
+
+```sh
+sudo apt install ./paping_0.1.2_amd64.deb
+```
+
+**Fedora, RHEL, openSUSE:** download `paping-<version>-1.x86_64.rpm` (or `.aarch64.rpm`), then
+
+```sh
+sudo dnf install ./paping-0.1.2-1.x86_64.rpm
+```
+
+**Rust:** `cargo install paping`
+
+**Anything else, or without installing:** download the archive for your platform from
+[Releases](https://github.com/Ariazonaa/paping/releases/latest) and put `paping` on your `PATH`. The Linux builds are
+static and run on any distribution.
+
+Then check a port:
+
+```sh
+paping example.com -p 443
+```
 
 ## Features
 
@@ -37,19 +70,6 @@ output matches line for line.
 - **A drop-in replacement for paping 1.5.5**, with its bugs fixed: a closed port now reads
   `Connection refused`, and the average no longer counts failures.
 - **One small binary** for Windows, Linux and macOS (x64 and ARM64), with no runtime needed.
-
-## Install
-
-- **Debian, Ubuntu:** download `paping_<version>_amd64.deb` (or `_arm64.deb`) from
-  [Releases](https://github.com/Ariazonaa/paping/releases), then
-  `sudo apt install ./paping_0.1.2_amd64.deb`
-- **Fedora, RHEL, openSUSE:** download `paping-<version>-1.x86_64.rpm` (or `.aarch64.rpm`),
-  then `sudo dnf install ./paping-0.1.2-1.x86_64.rpm`
-- **Any Linux, macOS, Windows:** download the archive for your platform from
-  [Releases](https://github.com/Ariazonaa/paping/releases) and put `paping` on your `PATH`.
-  The Linux builds are static and run on any distribution.
-- **Cargo:** `cargo install paping`
-- **winget:** `winget install Ariazonaa.paping`
 
 ## Examples
 
